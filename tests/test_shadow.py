@@ -8,7 +8,7 @@ def skill(name: str, agent: str, scope: str) -> Skill:
     return Skill(
         name=name,
         description="d",
-        agent=agent,
+        agents=(agent,),
         scope=scope,
         path=Path(f"/{agent}/{scope}/{name}/SKILL.md"),
     )
@@ -36,13 +36,13 @@ def test_same_name_different_agents_not_shadowed():
     assert find_shadowed([a, b]) == []
 
 
-def test_undocumented_precedence_names_no_winner():
+def test_codex_duplicate_names_no_winner():
     a = skill("deploy", "Codex", "personal")
     b = skill("deploy", "Codex", "project")
     (group,) = find_shadowed([a, b])
     assert group.winner is None
     assert group.never_runs == []
-    assert "undocumented" in group.note
+    assert "neither wins" in group.note
 
 
 def test_plugin_not_declared_dead():
@@ -57,3 +57,24 @@ def test_plugin_not_declared_dead():
 def test_no_duplicates_no_groups():
     skills = [skill("a", "Claude Code", "personal"), skill("b", "Claude Code", "personal")]
     assert find_shadowed(skills) == []
+
+
+def test_gemini_workspace_shadows_user():
+    user = skill("deploy", "Gemini CLI", "personal")
+    workspace = skill("deploy", "Gemini CLI", "project")
+    (group,) = find_shadowed([user, workspace])
+    assert group.winner is workspace
+    assert group.never_runs == [user]
+
+
+def test_shared_root_skill_collides_per_agent_not_with_itself():
+    shared = Skill(
+        name="deploy", description="d",
+        agents=("Codex", "Cursor", "Gemini CLI"), scope="personal",
+        path=Path("/home/u/.agents/skills/deploy/SKILL.md"),
+    )
+    assert find_shadowed([shared]) == []
+    gemini_only = skill("deploy", "Gemini CLI", "personal")
+    groups = find_shadowed([shared, gemini_only])
+    assert [g.agent for g in groups] == ["Gemini CLI"]
+    assert groups[0].winner is shared  # .agents wins over .gemini
