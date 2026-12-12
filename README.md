@@ -29,7 +29,7 @@ skilldupe --path ~/my-skills   # scan an extra directory (repeatable)
 ## How it works
 
 1. **Discover** — finds `SKILL.md` files in the known locations for each agent and scope (table below), plus any `--path` directories.
-2. **Shadow check** — groups skills by name within each agent. Where precedence is documented (Claude Code: personal shadows project), it names the winner and marks the loser as never running. Where precedence is undocumented, it says so instead of guessing.
+2. **Shadow check** — groups skills by name within each agent. Where precedence is documented (Claude Code: personal shadows project; Gemini CLI: workspace shadows user), it names the winner and marks the loser as never running. Codex duplicates are reported as ambiguous (both listed, neither wins) and Cursor's undocumented precedence is labelled as such instead of guessed.
 3. **Same-job check** — TF-IDF cosine similarity over each skill's name + description (the same text your agent sees when choosing). Pairs above the threshold are flagged with a score.
 
 It only reads `SKILL.md` frontmatter (`name`, `description`). It never executes skill scripts, never modifies or deletes anything, and makes no network calls. Python 3.10+ standard library only, zero dependencies.
@@ -39,16 +39,16 @@ It only reads `SKILL.md` frontmatter (`name`, `description`). It never executes 
 | Agent       | Personal (home)                          | Project              |
 |-------------|------------------------------------------|----------------------|
 | Claude Code | `~/.claude/skills`, `~/.claude/plugins/**/skills` (plugin) | `.claude/skills` |
-| Codex       | `~/.codex/skills`, `~/.agents/skills`    | `.codex/skills`, `.agents/skills` |
-| Cursor      | `~/.cursor/skills`                       | `.cursor/skills`     |
-| Gemini CLI  | `~/.muse/skills`                       | `.muse/skills`     |
+| Codex       | `~/.agents/skills` (shared root)         | `.agents/skills` (shared root) |
+| Cursor      | `~/.cursor/skills`, `~/.agents/skills`   | `.cursor/skills`, `.agents/skills` |
+| Gemini CLI  | `~/.muse/skills`, `~/.agents/skills`   | `.muse/skills`, `.agents/skills` |
 
 Windows, macOS and Linux paths are all handled. Anything else can be scanned with `--path`.
 
 ## Honest limitations
 
 - **Similarity is a heuristic.** It compares how skills *describe* themselves. Two skills can describe similar jobs and still differ where it matters, and a vaguely-worded description can hide a real conflict. Treat flags as "review these", not "delete these". Tune with `--threshold`.
-- **Precedence is only documented for Claude Code** (personal > project; plugin skills are namespaced). For Codex, Cursor and Gemini CLI, skilldupe reports the collision but does not invent a winner.
+- **Precedence follows the vendor docs where they exist** (Claude Code personal > project, plugin skills namespaced; Gemini CLI workspace > user, `.agents` > `.gemini`; Codex duplicates both stay listed). Cursor does not document same-name precedence, so skilldupe labels it undocumented instead of inventing a winner.
 - **Frontmatter only.** If a skill's real behavior lives in its body text or scripts and its description is generic, skilldupe can't see the conflict.
 - It reports; it does not merge, rename or delete skills. Fixing is your call.
 
