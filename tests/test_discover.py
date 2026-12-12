@@ -14,11 +14,11 @@ def test_discovers_personal_and_project(home: Path, project: Path):
 
     skills = discover(home, project)
     by_name = {s.name: s for s in skills}
-    assert set(by_name) == {"deploy", "review", "test", "lint", "docs", "plan"}
+    # ~/.codex/skills is not a Codex skill root, so "test" is ignored
+    assert set(by_name) == {"deploy", "review", "lint", "docs", "plan"}
     assert by_name["deploy"].scope == "personal"
     assert by_name["review"].scope == "project"
-    assert by_name["test"].agent == "Codex"
-    assert by_name["lint"].agent == "Codex"
+    assert by_name["lint"].agents == ("Codex", "Cursor", "Gemini CLI")
     assert by_name["docs"].agent == "Cursor"
     assert by_name["plan"].agent == "Gemini CLI"
 
@@ -59,3 +59,11 @@ def test_no_double_count_when_project_is_home(home: Path):
     make_skill(home / ".claude" / "skills", "deploy", "deploy", "Deploy")
     skills = discover(home, home)
     assert len(skills) == 1
+
+
+def test_cursor_recursive_category_folders(home: Path):
+    make_skill(home / ".cursor" / "skills" / "shipping", "deploy-staging",
+               "deploy-staging", "Deploy staging")
+    (skill,) = discover(home, None)
+    assert skill.name == "deploy-staging"
+    assert skill.agents == ("Cursor",)
