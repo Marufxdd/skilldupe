@@ -76,7 +76,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print("No skills found.")
             print(
-                "Looked in ~/.claude/skills, ~/.codex/skills, ~/.agents/skills, "
+                "Looked in ~/.claude/skills, ~/.agents/skills "
+                "(Codex/Cursor/Gemini), "
                 "~/.cursor/skills, ~/.muse/skills and the matching project folders."
             )
             print("Use --path DIR to scan somewhere else.")
