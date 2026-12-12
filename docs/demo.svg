@@ -16,10 +16,10 @@
 <text x="22" y="277" fill="#f0883e" font-weight="bold" xml:space="preserve">CONFLICTS (same job — descriptions overlap)</text>
 <text x="22" y="298" xml:space="preserve">  0.91  code-review  vs  review-pr</text>
 <text x="22" y="319" xml:space="preserve">        ~/.claude/skills/code-review/SKILL.md  [Claude Code/personal]</text>
-<text x="22" y="340" xml:space="preserve">        ~/.codex/skills/review-pr/SKILL.md  [Codex/personal]</text>
+<text x="22" y="340" xml:space="preserve">        ~/.agents/skills/review-pr/SKILL.md  [Codex/Cursor/Gemini CLI/personal]</text>
 <text x="22" y="361" xml:space="preserve">  0.64  deploy  vs  ship-it</text>
 <text x="22" y="382" xml:space="preserve">        ~/.claude/skills/deploy/SKILL.md  [Claude Code/personal]</text>
-<text x="22" y="403" xml:space="preserve">        ~/.codex/skills/ship-it/SKILL.md  [Codex/personal]</text>
+<text x="22" y="403" xml:space="preserve">        ~/.agents/skills/ship-it/SKILL.md  [Codex/Cursor/Gemini CLI/personal]</text>
 <text x="22" y="424" xml:space="preserve"></text>
 <text x="22" y="445" xml:space="preserve">Similarity is a heuristic based on name+description — review flagged pairs before deleting anything.</text>
 </g>
