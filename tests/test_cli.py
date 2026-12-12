@@ -19,7 +19,7 @@ def _tree(home: Path, project: Path) -> None:
         "Project deploy override that never runs",
     )
     make_skill(
-        home / ".codex" / "skills",
+        home / ".agents" / "skills",
         "ship-it",
         "ship-it",
         "Ship the application to production: deploy to servers and run migrations",
