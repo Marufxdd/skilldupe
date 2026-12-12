@@ -8,7 +8,7 @@ def skill(name: str, description: str) -> Skill:
     return Skill(
         name=name,
         description=description,
-        agent="Claude Code",
+        agents=("Claude Code",),
         scope="personal",
         path=Path(f"/skills/{name}/SKILL.md"),
     )
